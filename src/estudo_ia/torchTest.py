@@ -15,16 +15,16 @@ def mseLoss(attempt):
     return media / len(listaX)
 
 
-varW = 0.5
-for i in range(10):
-    erro_atual = mseLoss(varW)
-    erro_teste = mseLoss(varW + 0.01)
-    
-    # if erro_teste < erro_atual:
-    #     varW = varW + 0.1
-    # else:
-    #     varW = varW - 0.1
-    inclinacao = (erro_teste - erro_atual) / 0.01
-    varW = varW - 0.2 * inclinacao
+varW = torch.tensor(0.5, requires_grad=True)
+lr = 0.05
 
-    print(i, varW, erro_atual)
+for i in range(50):
+    erro = mseLoss(varW)
+    erro.backward()
+    
+    with torch.no_grad():
+        varW -= lr * varW.grad
+
+    varW.grad.zero_()
+
+    print(i, varW.item(), erro.item())
